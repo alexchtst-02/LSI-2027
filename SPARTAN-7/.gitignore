@@ -1,0 +1,17 @@
+build/
+
+*.jou
+*.log
+*.str
+.Xil/
+vivado_pid*.zip
+*.backup.*
+webtalk*
+
+xsim.dir/
+*.wdb
+*.pb
+*.wcfg.bak
+
+.vscode/
+.DS_Store
