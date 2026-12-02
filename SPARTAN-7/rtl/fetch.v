@@ -6,6 +6,8 @@ module fetch #(
     input wire clk,
     input wire rstn,
     
+    input wire clear,
+    
     input wire enable,
     
     output reg valid_pc,
@@ -13,7 +15,7 @@ module fetch #(
 );
 
     always @(posedge clk) begin
-        if (!rstn) begin
+        if (!rstn || clear) begin
             valid_pc <= 1'b0;
             pc <= 1'b0;
         end

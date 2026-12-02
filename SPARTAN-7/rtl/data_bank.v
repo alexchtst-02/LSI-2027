@@ -1,7 +1,7 @@
 `timescale 1ns / 1ps
 
 module data_bank #(
-    parameter integer DATA_WIDTH = 36,
+    parameter integer DATA_WIDTH = 32,
     parameter integer DEPTH_WIDTH = 10
 )(
     input wire clk,

@@ -7,5 +7,7 @@ module compute_engine();
     pool_engine uut_pool_comparator ();
     
     psum_engine uut_psum_compute ();
+    
+    activation_function uut_activation ();
 
 endmodule
