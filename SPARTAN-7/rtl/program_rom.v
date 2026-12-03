@@ -7,47 +7,81 @@ module program_rom #(
     input wire clk,
     input wire rstn,
     
-    input wire enable,
-    input wire [INSTRUCTION_ADDR_WIDTH-1:0] inst_addr,
+    input wire p_flip,
     
-    // fill up instruction
-    input wire host_valid_instruction,
-    input wire [INSTRUCTION_WIDTH-1:0] host_instruction,
+    input wire filler_valid_inst,
+    input wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] filler_addr_instr,
+    input wire [INSTRUCTION_WIDTH-1:0] filler_inst,
     
-    output reg valid_instruction,
-    output reg [INSTRUCTION_WIDTH-1:0] instruction
+    input wire fetch_valid_pc,
+    input wire [INSTRUCTION_ADDR_WIDTH-1:0] fetch_pc,
+    
+    output wire valid_instruction,
+    output wire [INSTRUCTION_WIDTH-1:0] instruction
 );
-
-    localparam [INSTRUCTION_WIDTH-1:0] REF_CMD = {INSTRUCTION_WIDTH{1'b1}};
     
-    localparam integer MEM_DEPTH = 1 << INSTRUCTION_ADDR_WIDTH;
-    (* ram_style = "distributed" *) reg [INSTRUCTION_WIDTH-1:0] rom [0:MEM_DEPTH-1];
-    reg [INSTRUCTION_ADDR_WIDTH-1:0] fill_cnt;
+    reg rom_s;
     
-    always @(posedge clk) begin
+    localparam FILL_A_FETCH_B = 1'b0;
+    localparam FILL_B_FETCH_A = 1'b1;
+    
+    always @(*) begin
         if (!rstn) begin
-            valid_instruction <= 1'b0;
-            instruction <= REF_CMD;
+            rom_s <= FILL_A_FETCH_B;
         end
         else begin
-            valid_instruction <= 1'b0;
-            if (enable) begin
-                valid_instruction <= 1'b1;
-                instruction <= rom[inst_addr];
+            if (p_flip) begin
+                rom_s <= ~rom_s;
             end
         end
     end
     
-    always @(posedge clk) begin
-        if (!rstn) begin
-            fill_cnt <= {INSTRUCTION_ADDR_WIDTH{1'b0}};
-        end
-        else begin
-            if (host_valid_instruction) begin
-                fill_cnt <= fill_cnt + 1'b1;
-                rom[inst_addr] <= host_instruction;
-            end
-        end
-    end
+    
+    wire wr_enable_rom_a = rom_s == FILL_A_FETCH_B ? filler_valid_inst : 1'b0;
+    wire rd_enable_rom_a = rom_s == FILL_B_FETCH_A ? fetch_valid_pc : 1'b0;
+    wire valid_inst_rom_a;
+    wire [INSTRUCTION_WIDTH-1:0] inst_rom_a;
+    rom_reg #(
+        .INSTRUCTION_WIDTH(INSTRUCTION_WIDTH),
+        .INSTRUCTION_ADDR_WIDTH(INSTRUCTION_ADDR_WIDTH)
+    ) uut_rom_a (
+        .clk(clk),
+        .rstn(rstn),
+        
+        .wr_enable(wr_enable_rom_a),
+        .wr_addr(filler_addr_instr),
+        .wr_data(filler_inst),
+        
+        .rd_enable(rd_enable_rom_a),
+        .rd_addr(fetch_pc),
+        
+        .valid_inst(valid_inst_rom_a),
+        .inst(inst_rom_a)
+    );
+    
+    wire wr_enable_rom_b = rom_s == FILL_B_FETCH_A ? filler_valid_inst : 1'b0;
+    wire rd_enable_rom_b = rom_s == FILL_A_FETCH_B ? fetch_valid_pc : 1'b0;
+    wire valid_inst_rom_b;
+    wire [INSTRUCTION_WIDTH-1:0] inst_rom_b;
+    rom_reg #(
+        .INSTRUCTION_WIDTH(INSTRUCTION_WIDTH),
+        .INSTRUCTION_ADDR_WIDTH(INSTRUCTION_ADDR_WIDTH)
+    ) uut_rom_b (
+        .clk(clk),
+        .rstn(rstn),
+        
+        .wr_enable(wr_enable_rom_b),
+        .wr_addr(filler_addr_instr),
+        .wr_data(filler_inst),
+        
+        .rd_enable(rd_enable_rom_b),
+        .rd_addr(fetch_pc),
+        
+        .valid_inst(valid_inst_rom_b),
+        .inst(inst_rom_b)
+    );
+    
+    assign valid_instruction = rom_s == FILL_B_FETCH_A ? valid_inst_rom_a : valid_inst_rom_b;
+    assign instruction = rom_s == FILL_B_FETCH_A ? inst_rom_a : inst_rom_b;
 
 endmodule

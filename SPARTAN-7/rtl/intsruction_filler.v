@@ -13,6 +13,7 @@ module intsruction_filler #(
     input wire [BURST_NUM*8-1:0] burst_instruction,
     
     output wire valid_inst,
+    output wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] addr_instr,
     output wire [BURST_NUM*8-1:0] inst,
     
     output reg [1:0] state
@@ -26,6 +27,7 @@ module intsruction_filler #(
     localparam [1:0] DONE_STATE = 2'b10;
     
     assign valid_inst = burst_valid_instruction;
+    assign addr_instr = instruction_counter;
     assign inst = burst_instruction;
     
     always @(posedge clk) begin

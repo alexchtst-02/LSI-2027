@@ -12,7 +12,7 @@ module control(
     localparam integer INSTRUCTION_WIDTH = 32;
     
     wire burst_valid_instruction;
-    wire [INSTRUCTION_ADDR_WIDTH-1:0] burst_instruction;
+    wire [INSTRUCTION_WIDTH-1:0] burst_instruction;
     
     spi_burst #( .BURST_NUM(BURST_NUM) ) uut_inst_burst (
         .clk(clk),
@@ -21,12 +21,13 @@ module control(
         .rx_valid(valid_rx),
         .rx_data(rx),
         
-        .valid_instruction(burst_valid_instruction),
-        .burst_instruction(burst_instruction)
+        .valid(burst_valid_instruction),
+        .burst(burst_instruction)
     );
     
     wire filler_valid_inst;
     wire [INSTRUCTION_WIDTH-1:0] filler_inst;
+    wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] addr_instr;
     wire [1:0] filler_state;
     wire p_start_rerill;
     intsruction_filler #(
@@ -41,6 +42,7 @@ module control(
         .burst_instruction(burst_instruction),
         
         .valid_inst(filler_valid_inst),
+        .addr_instr(addr_instr),
         .inst(filler_inst),
         .state(filler_state)
     );
@@ -77,11 +79,14 @@ module control(
         .clk(clk),
         .rstn(rstn),
         
-        .enable(rom_enable),
-        .inst_addr(rom_inst_addr),
+        .p_flip(p_start_rerill),
         
-        .host_valid_instruction(filler_valid_inst),
-        .host_instruction(burst_instruction),
+        .filler_valid_inst(filler_valid_inst),
+        .filler_addr_instr(addr_instr),
+        .filler_inst(filler_inst),
+        
+        .fetch_valid_pc(rom_enable),
+        .fetch_pc(rom_inst_addr),
         
         .valid_instruction(rom_valid_instruction),
         .instruction(rom_instruction)

@@ -68,14 +68,15 @@ module tb_refill_schema;
         .rx_valid(valid_rx),
         .rx_data(rx),
         
-        .valid_instruction(burst_valid_instruction),
-        .burst_instruction(burst_instruction)
+        .valid(burst_valid_instruction),
+        .burst(burst_instruction)
     );
     
     wire filler_valid_inst;
     wire [INSTRUCTION_WIDTH-1:0] filler_inst;
+    wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] addr_instr;
     wire [1:0] filler_state;
-    wire p_start_rerill;
+    reg p_start_rerill;
     intsruction_filler #(
         .INSTRUCTION_ADDR_WIDTH(INSTRUCTION_ADDR_WIDTH),
         .BURST_NUM(BURST_NUM)
@@ -88,9 +89,11 @@ module tb_refill_schema;
         .burst_instruction(burst_instruction),
         
         .valid_inst(filler_valid_inst),
+        .addr_instr(addr_instr),
         .inst(filler_inst),
         .state(filler_state)
     );
+    
     
     wire fetch_enable;
     wire fetch_valid_pc;
@@ -123,11 +126,14 @@ module tb_refill_schema;
         .clk(clk),
         .rstn(rstn),
         
-        .enable(rom_enable),
-        .inst_addr(rom_inst_addr),
+        .p_flip(p_start_rerill),
         
-        .host_valid_instruction(filler_valid_inst),
-        .host_instruction(burst_instruction),
+        .filler_valid_inst(filler_valid_inst),
+        .filler_addr_instr(addr_instr),
+        .filler_inst(filler_inst),
+        
+        .fetch_valid_pc(rom_enable),
+        .fetch_pc(rom_inst_addr),
         
         .valid_instruction(rom_valid_instruction),
         .instruction(rom_instruction)
@@ -141,17 +147,18 @@ module tb_refill_schema;
         .valid_refill(valid_refill)
     );
     
-    instruction_controller uut_instruction_ctrl (
-        .clk(clk),
-        .rstn(rstn),
+//    instruction_controller uut_instruction_ctrl (
+//        .clk(clk),
+//        .rstn(rstn),
         
-        .valid_refill(valid_refill),
-        .fetch_enable(fetch_enable),
+//        .valid_refill(valid_refill),
+//        .fetch_enable(fetch_enable),
         
-        .filler_state(filler_state),
+//        .filler_state(filler_state),
         
-        .p_refill(p_start_rerill)
-    );
+//        .p_refill(p_start_rerill)
+//    );
+    
     
     initial begin
         clk = 0;
@@ -162,106 +169,36 @@ module tb_refill_schema;
         rstn = 0; 
         valid_rx = 0;
         rx = 0;
+        p_start_rerill = 0;
         #10
         
         rstn = 1; #10
         
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
+        p_start_rerill = 1; #10
         
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
+        p_start_rerill = 0; #10
         
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
-        inserting_whole_inst(3'd0);
-        inserting_whole_inst(3'd1);
-        inserting_whole_inst(3'd2);
-        inserting_whole_inst(3'd3);
-        inserting_whole_inst(3'd4);
-        
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
+        inserting_whole_inst(3'd0); inserting_whole_inst(3'd1); inserting_whole_inst(3'd2); inserting_whole_inst(3'd3); inserting_whole_inst(3'd4);
         
         #100
         

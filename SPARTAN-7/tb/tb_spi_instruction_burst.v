@@ -5,9 +5,9 @@ module tb_spi_instruction_burst;
     reg clk, rstn;
     
     localparam [31:0] INST_0 = 32'd1;
-    localparam [31:0] INST_1 = 32'd2;
-    localparam [31:0] INST_2 = 32'd3;
-    localparam [31:0] INST_3 = 32'd4;
+    localparam [31:0] INST_1 = 32'd12;
+    localparam [31:0] INST_2 = 32'd321;
+    localparam [31:0] INST_3 = 32'd400;
     
     reg rx_valid;
     reg [7:0] rx_data;
@@ -55,8 +55,8 @@ module tb_spi_instruction_burst;
         .rx_valid(rx_valid),
         .rx_data(rx_data),
         
-        .valid_instruction(valid_instruction),
-        .burst_instruction(burst_instruction)
+        .valid(valid_instruction),
+        .burst(burst_instruction)
     );
     
     initial begin
