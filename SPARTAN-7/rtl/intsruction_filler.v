@@ -13,33 +13,33 @@ module intsruction_filler #(
     input wire [BURST_NUM*8-1:0] burst_instruction,
     
     output wire valid_inst,
-    output wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] addr_instr,
+    output wire [INSTRUCTION_ADDR_WIDTH-1:0] addr_instr,
     output wire [BURST_NUM*8-1:0] inst,
     
     output reg [1:0] state
 );
     
     localparam integer INSTRUCTION_MEM_DEPTH = 1 << INSTRUCTION_ADDR_WIDTH;
-    reg [INSTRUCTION_MEM_DEPTH-1:0] instruction_counter;
+    reg [INSTRUCTION_ADDR_WIDTH:0] instruction_counter;
     
     localparam [1:0] IDLE_STATE = 2'b00;
     localparam [1:0] FILLING_STATE = 2'b01;
     localparam [1:0] DONE_STATE = 2'b10;
     
-    assign valid_inst = burst_valid_instruction;
-    assign addr_instr = instruction_counter;
+    assign valid_inst = state == FILLING_STATE ? burst_valid_instruction : 1'b0;
+    assign addr_instr = instruction_counter[INSTRUCTION_ADDR_WIDTH-1:0];
     assign inst = burst_instruction;
     
     always @(posedge clk) begin
         if (!rstn) begin
             state <= IDLE_STATE;
-            instruction_counter <= {INSTRUCTION_MEM_DEPTH{1'b0}};
+            instruction_counter <= {(INSTRUCTION_ADDR_WIDTH+1){1'b0}};
         end
         else begin
             case (state)
                 IDLE_STATE: begin
                     if (p_start) begin
-                        instruction_counter <= {INSTRUCTION_MEM_DEPTH{1'b0}};
+                        instruction_counter <= {(INSTRUCTION_ADDR_WIDTH+1){1'b0}};
                         state <= FILLING_STATE;
                     end
                 end

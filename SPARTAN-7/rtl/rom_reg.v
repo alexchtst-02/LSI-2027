@@ -9,12 +9,12 @@ module rom_reg #(
     
     // intsruction_filler ports
     input wire wr_enable,
-    input wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] wr_addr,
+    input wire [INSTRUCTION_ADDR_WIDTH-1:0] wr_addr,
     input wire [INSTRUCTION_ADDR_WIDTH-1:0] wr_data,
     
     // fetch ports
     input wire rd_enable,
-    input wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] rd_addr,
+    input wire [INSTRUCTION_ADDR_WIDTH-1:0] rd_addr,
     
     output reg valid_inst,
     output reg [INSTRUCTION_WIDTH-1:0] inst

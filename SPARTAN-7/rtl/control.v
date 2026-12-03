@@ -7,6 +7,7 @@ module control(
     output wire [7:0] rx,
     output reg valid_rx
 );
+
     localparam integer BURST_NUM = 4;
     localparam integer INSTRUCTION_ADDR_WIDTH = 6;
     localparam integer INSTRUCTION_WIDTH = 32;
@@ -27,7 +28,7 @@ module control(
     
     wire filler_valid_inst;
     wire [INSTRUCTION_WIDTH-1:0] filler_inst;
-    wire [(1 << INSTRUCTION_ADDR_WIDTH)-1:0] addr_instr;
+    wire [INSTRUCTION_ADDR_WIDTH-1:0] addr_instr;
     wire [1:0] filler_state;
     wire p_start_rerill;
     intsruction_filler #(
@@ -46,7 +47,6 @@ module control(
         .inst(filler_inst),
         .state(filler_state)
     );
-    
     
     wire fetch_enable;
     wire fetch_valid_pc;
@@ -79,8 +79,6 @@ module control(
         .clk(clk),
         .rstn(rstn),
         
-        .p_flip(p_start_rerill),
-        
         .filler_valid_inst(filler_valid_inst),
         .filler_addr_instr(addr_instr),
         .filler_inst(filler_inst),
@@ -92,12 +90,42 @@ module control(
         .instruction(rom_instruction)
     );
     
-    wire valid_refill;
-    upcode uut_upcode (
-        .valid_instruction(rom_valid_instruction),
-        .instruction(rom_instruction),
+    wire img_valid_instruction;
+    wire [INSTRUCTION_WIDTH-1:0] img_instruction;
+    
+    instruction_mask_guard #(
+        .INSTRUCTION_WIDTH(INSTRUCTION_WIDTH),
+        .INSTRUCTION_ADDR_WIDTH(INSTRUCTION_ADDR_WIDTH)
+    ) uut_img (
+        .clk(clk),
+        .rstn(rstn),
         
-        .valid_refill(valid_refill)
+        // nanti aja ini kalo udah ada jump wkwk
+        .clear(1'b0),
+        
+        .i_valid(rom_valid_instruction),
+        .i_inst(rom_instruction),
+        
+        .o_valid(img_valid_instruction),
+        .o_inst(img_instruction)
+    );
+    
+    wire valid_stop, valid_nop, valid_conf, valid_exec, valid_jump, ilegal_upcode, valid_refill;
+    wire [INSTRUCTION_WIDTH-4-1:0] body_inst;
+    upcode uut_upcode (
+        .valid_instruction(img_valid_instruction),
+        .instruction(img_instruction),
+        
+        .valid_stop(valid_stop),
+        .valid_nop(valid_nop),
+        .valid_conf(valid_conf),
+        .valid_exec(valid_exec),
+        .valid_wait(valid_wait),
+        .valid_jump(valid_jump),
+        .valid_refill(valid_refill),
+        .ilegal_upcode(ilegal_upcode),
+        
+        .body_inst(body_inst)
     );
     
     instruction_controller uut_instruction_ctrl (
